@@ -6,3 +6,4 @@ Git → Jenkins → Build & Test Maven → Docker Build → Docker Push → Dép
 
 - Image : `backend-app:latest` (registre privé Docker Hub)
 - Conteneurs : `mysql`, `backend-app` (port 8090)
+Test webhook SonarQube - Tue Dec  1 16:22:57 CET 2026
