@@ -77,6 +77,12 @@
 
     <build>
         <plugins>
+            <!-- Plugin SonarQube : permet d'utiliser le raccourci "mvn sonar:sonar" -->
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>5.9.0.7382</version>
+            </plugin>
             <!-- JaCoCo : mesure la couverture des tests (lue par SonarQube) -->
             <plugin>
                 <groupId>org.jacoco</groupId>
