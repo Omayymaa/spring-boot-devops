@@ -1,3 +1,4 @@
+
 # =========================================================
 # docker-compose.yml - Atelier 5 : Backend Spring Boot + MySQL
 # Structure du slide 25 (Chapitre 3)
@@ -8,35 +9,35 @@ services:
 
   # ---------- Base de données MySQL 8 ----------
   mysqldb:
-    image: mysql:8                                  # image officielle MySQL 8
-    container_name: mysqldb                         # nom fixe du conteneur
-    restart: unless-stopped                         # redémarre en cas de crash
+    image: mysql:8
+    container_name: springboot-mysqldb
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: secret                   # mot de passe root
-      MYSQL_DATABASE: devops_db                     # base créée au démarrage
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: devops_db
     ports:
-      - "3307:3306"                                 # 3307 côté machine (évite un conflit avec un MySQL local)
+      - "3308:3306"
     volumes:
-      - mysql-data:/var/lib/mysql                   # persistance des données
+      - mysql-data:/var/lib/mysql
     networks:
-      - devops-net                                  # réseau partagé
+      - devops-net
 
   # ---------- Backend Spring Boot ----------
   springapp:
-    build: .                                        # construit l'image avec le Dockerfile
-    image: omaimagouider/devops-app:1.0.0           # nom de l'image
-    container_name: springapp                       # nom utilisé avec : docker logs springapp
-    restart: unless-stopped                         # relance si MySQL n'est pas encore prêt
+    build: .
+    image: omaimagouider/devops-app:1.0.0
+    container_name: springboot-app
+    restart: unless-stopped
     depends_on:
-      - mysqldb                                     # démarre après MySQL
+      - mysqldb
     ports:
-      - "8089:8080"                                 # 8089 côté machine car Jenkins utilise déjà 8080
+      - "8090:8080"
     environment:
-      # "mysqldb" = nom du service MySQL sur le réseau devops-net (pas localhost)
+      # Connexion à MySQL via le réseau Docker
       SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/devops_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: secret
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update         # crée les tables automatiquement
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     networks:
       - devops-net
 
