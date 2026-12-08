@@ -1,0 +1,49 @@
+# =========================================================
+# docker-compose.yml - Atelier 5 : Backend Spring Boot + MySQL
+# Structure du slide 25 (Chapitre 3)
+# Emplacement : ~/spring-boot-devops/docker-compose.yml
+# =========================================================
+
+services:
+
+  # ---------- Base de données MySQL 8 ----------
+  mysqldb:
+    image: mysql:8                                  # image officielle MySQL 8
+    container_name: mysqldb                         # nom fixe du conteneur
+    restart: unless-stopped                         # redémarre en cas de crash
+    environment:
+      MYSQL_ROOT_PASSWORD: secret                   # mot de passe root
+      MYSQL_DATABASE: devops_db                     # base créée au démarrage
+    ports:
+      - "3307:3306"                                 # 3307 côté machine (évite un conflit avec un MySQL local)
+    volumes:
+      - mysql-data:/var/lib/mysql                   # persistance des données
+    networks:
+      - devops-net                                  # réseau partagé
+
+  # ---------- Backend Spring Boot ----------
+  springapp:
+    build: .                                        # construit l'image avec le Dockerfile
+    image: omaimagouider/devops-app:1.0.0           # nom de l'image
+    container_name: springapp                       # nom utilisé avec : docker logs springapp
+    restart: unless-stopped                         # relance si MySQL n'est pas encore prêt
+    depends_on:
+      - mysqldb                                     # démarre après MySQL
+    ports:
+      - "8089:8080"                                 # 8089 côté machine car Jenkins utilise déjà 8080
+    environment:
+      # "mysqldb" = nom du service MySQL sur le réseau devops-net (pas localhost)
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/devops_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: secret
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update         # crée les tables automatiquement
+    networks:
+      - devops-net
+
+# ---------- Réseau partagé ----------
+networks:
+  devops-net:
+
+# ---------- Volume persistant MySQL ----------
+volumes:
+  mysql-data:
